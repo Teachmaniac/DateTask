@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibe - Authentic Connections for Gen Z</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #111827; /* Dark background */
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #8B5CF6, #EC4899);
+      }
+      .dark-gradient-bg {
+        background: linear-gradient(135deg, #2D1C4D, #2B1D38);
+      }
+      .card-shadow {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      }
+      /* Custom animations */
+      .fade-in {
+        animation: fadeIn 0.8s ease-out;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .pulse-animation {
+        animation: pulse 1.5s infinite ease-in-out;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scaleX(0); opacity: 0; }
+        50% { transform: scaleX(1); opacity: 1; }
+      }
+      .swipe-animation-right {
+        animation: swipeRight 0.3s ease-in-out forwards;
+      }
+      .swipe-animation-left {
+        animation: swipeLeft 0.3s ease-in-out forwards;
+      }
+      @keyframes swipeRight {
+        from { transform: translateX(0) rotate(0); opacity: 1; }
+        to { transform: translateX(150%) rotate(15deg); opacity: 0; }
+      }
+      @keyframes swipeLeft {
+        from { transform: translateX(0) rotate(0); opacity: 1; }
+        to { transform: translateX(-150%) rotate(-15deg); opacity: 0; }
+      }
+      .slide-in-up {
+        animation: slideInUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+      }
+      @keyframes slideInUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+      /* Ensure no overlaps */
+      #appContainer > div {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+      }
+      .action-buttons {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="appContainer" class="relative w-full h-screen mx-auto max-w-sm overflow-hidden bg-gray-900 text-gray-200">
+      <!-- Splash Screen -->
+      <div id="splash" class="absolute inset-0 dark-gradient-bg flex items-center justify-center z-50">
+          <div class="text-center text-white fade-in">
+              <img src="data:image/png;base64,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" alt="Under 25 App Logo" class="w-32 h-32 mx-auto mb-4" />
+              <p class="text-lg opacity-90">Authentic connections for Gen Z</p>
+              <div class="mt-8">
+                  <div class="w-16 h-1 bg-white/30 rounded-full mx-auto">
+                      <div class="w-0 h-full bg-white rounded-full pulse-animation" id="loadingBar"></div>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- Onboarding Screen -->
+      <div id="onboarding" class="hidden dark-gradient-bg flex flex-col h-full justify-between p-6 text-white">
+          <div class="flex-1 flex items-center justify-center">
+              <div class="text-center fade-in">
+                  <div class="text-8xl mb-6">💫</div>
+                  <h2 class="text-3xl font-bold mb-4">Welcome to Vibe</h2>
+                  <p class="text-lg opacity-90 mb-8">Where authentic connections happen naturally</p>
+                  
+                  <div class="space-y-4">
+                      <button onclick="showSignUp()" class="w-full bg-white text-purple-600 py-4 rounded-2xl font-semibold text-lg hover:bg-gray-100 transition-colors">
+                          Get Started
+                      </button>
+                      <button onclick="showLogin()" class="w-full border-2 border-white text-white py-4 rounded-2xl font-semibold text-lg hover:bg-white/10 transition-colors">
+                          I Already Have an Account
+                      </button>
+                  </div>
+              </div>
+          </div>
+          
+          <div class="text-center text-sm opacity-75">
+              <p>By continuing, you agree to our Terms & Privacy Policy</p>
+          </div>
+      </div>
+
+      <!-- Sign Up Screen -->
+      <div id="signup" class="hidden bg-gray-900 p-6 h-full overflow-y-auto">
+          <div class="flex items-center justify-between mb-8">
+              <button onclick="showOnboarding()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <h3 class="text-xl font-semibold text-gray-200">Create Account</h3>
+              <div></div>
+          </div>
+          
+          <div class="space-y-6">
+              <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-2">First Name</label>
+                  <input id="firstName" type="text" class="w-full p-4 border border-gray-700 bg-gray-800 text-gray-100 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-gray-500" placeholder="What should we call you?">
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-2">Age</label>
+                  <input id="age" type="number" min="18" max="25" class="w-full p-4 border border-gray-700 bg-gray-800 text-gray-100 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-gray-500" placeholder="18-25 only">
+                  <p id="ageError" class="text-red-500 text-sm mt-1 hidden">Age must be between 18 and 25.</p>
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-2">Email</label>
+                  <input id="email" type="email" class="w-full p-4 border border-gray-700 bg-gray-800 text-gray-100 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-gray-500" placeholder="your@email.com">
+              </div>
+              
+              <div>
+                  <label class="block text-sm font-medium text-gray-400 mb-2">Phone Number</label>
+                  <input id="phone" type="tel" maxlength="10" pattern="[0-9]{10}" class="w-full p-4 border border-gray-700 bg-gray-800 text-gray-100 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-gray-500" placeholder="For verification only">
+                  <p id="phoneError" class="text-red-500 text-sm mt-1 hidden">Phone number must be exactly 10 digits.</p>
+              </div>
+          </div>
+          
+          <div class="mt-8">
+              <button onclick="validateSignUp()" class="w-full gradient-bg text-white py-4 rounded-2xl font-semibold text-lg hover:opacity-90 transition-opacity">
+                  Continue
+              </button>
+          </div>
+      </div>
+
+      <!-- Preferences Screen -->
+      <div id="preferences" class="hidden bg-gray-900 p-6 h-full overflow-y-auto">
+          <div class="flex items-center justify-between mb-8">
+              <button onclick="showSignUp()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <h3 class="text-xl font-semibold text-gray-200">Your Vibe</h3>
+              <div></div>
+          </div>
+          
+          <div class="space-y-6">
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-gray-200">I'm looking for...</h4>
+                  <div class="grid grid-cols-2 gap-3">
+                      <button class="p-4 border-2 border-purple-800 rounded-xl text-center hover:border-purple-500 hover:bg-purple-900/30 transition-colors" onclick="toggleSelection(this)">
+                          <div class="text-2xl mb-2">💕</div>
+                          <div class="font-medium text-gray-200">Relationship</div>
+                      </button>
+                      <button class="p-4 border-2 border-purple-800 rounded-xl text-center hover:border-purple-500 hover:bg-purple-900/30 transition-colors" onclick="toggleSelection(this)">
+                          <div class="text-2xl mb-2">🌟</div>
+                          <div class="font-medium text-gray-200">Something Casual</div>
+                      </button>
+                      <button class="p-4 border-2 border-purple-800 rounded-xl text-center hover:border-purple-500 hover:bg-purple-900/30 transition-colors" onclick="toggleSelection(this)">
+                          <div class="text-2xl mb-2">👥</div>
+                          <div class="font-medium text-gray-200">New Friends</div>
+                      </button>
+                      <button class="p-4 border-2 border-purple-800 rounded-xl text-center hover:border-purple-500 hover:bg-purple-900/30 transition-colors" onclick="toggleSelection(this)">
+                          <div class="text-2xl mb-2">🤔</div>
+                          <div class="font-medium text-gray-200">Still Figuring Out</div>
+                      </button>
+                  </div>
+              </div>
+              
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-gray-200">My interests include...</h4>
+                  <div class="flex flex-wrap gap-2">
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">🎵 Music</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">🎨 Art</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">🏃‍♀️ Fitness</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">📚 Reading</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">🎮 Gaming</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">🌱 Sustainability</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">✈️ Travel</button>
+                      <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm hover:bg-purple-900/40 hover:text-purple-400 transition-colors" onclick="toggleInterest(this)">🍳 Cooking</button>
+                  </div>
+              </div>
+          </div>
+          
+          <div class="mt-8">
+              <button onclick="showHomeFeed()" class="w-full gradient-bg text-white py-4 rounded-2xl font-semibold text-lg hover:opacity-90 transition-opacity">
+                  Start Vibing ✨
+              </button>
+          </div>
+      </div>
+
+      <!-- Home Feed Screen -->
+      <div id="homeFeed" class="hidden bg-gray-900 p-4 h-full relative">
+          <!-- Header -->
+          <div class="bg-gray-800 p-4 flex items-center justify-between border-b border-gray-700 sticky top-0 z-10">
+              <div class="flex items-center space-x-3">
+                  <img src="data:image/png;base64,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" alt="Under 25 App Logo" class="w-8 h-8 rounded-full" />
+                  <h1 class="text-xl font-bold gradient-bg bg-clip-text text-transparent">Vibe</h1>
+              </div>
+              <div class="flex items-center space-x-4">
+                  <button onclick="showExplore()" class="text-gray-400 hover:text-white transition-colors">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                      </svg>
+                  </button>
+                  <button onclick="showSettings()" class="text-gray-400 hover:text-white transition-colors">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                      </svg>
+                  </button>
+              </div>
+          </div>
+          
+          <!-- Swipe Cards -->
+          <div class="relative h-[calc(100%-8rem)]"> <!-- Adjust height to avoid overlap with fixed elements -->
+              <!-- Card Stack -->
+              <div id="cardStack" class="relative h-full">
+                  <!-- Card 1 -->
+                  <div class="swipe-card absolute inset-0 bg-gray-800 rounded-3xl card-shadow overflow-hidden text-gray-300">
+                      <div class="h-2/3 bg-gradient-to-br from-pink-400 to-purple-500 relative">
+                          <div class="absolute inset-0 flex items-center justify-center">
+                              <div class="text-8xl">🌸</div>
+                          </div>
+                          <div class="absolute top-4 left-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                              <span class="text-white text-sm font-medium">2 miles away</span>
+                          </div>
+                      </div>
+                      <div class="p-6">
+                          <div class="flex items-center justify-between mb-3">
+                              <h3 class="text-2xl font-bold text-white">Maya, 22</h3>
+                              <div class="text-green-400">
+                                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                  </svg>
+                              </div>
+                          </div>
+                          <p class="text-gray-400 mb-3">"Art student who loves late-night coffee runs and deep conversations about everything ☕✨"</p>
+                          <div class="flex flex-wrap gap-2">
+                              <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">🎨 Art</span>
+                              <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">☕ Coffee</span>
+                              <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">📚 Philosophy</span>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              
+              <!-- Action Buttons - Fixed to bottom -->
+              <div class="action-buttons flex space-x-6">
+                  <button onclick="swipeCard('pass')" class="w-16 h-16 bg-gray-800 rounded-full shadow-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-colors">
+                      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                  </button>
+                  <button onclick="showProfile()" class="w-12 h-12 bg-gray-800 rounded-full shadow-lg flex items-center justify-center text-blue-400 hover:text-blue-500 transition-colors">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                      </svg>
+                  </button>
+                  <button onclick="swipeCard('like')" class="w-16 h-16 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full shadow-lg flex items-center justify-center text-white hover:scale-105 transition-transform">
+                      <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                      </svg>
+                  </button>
+              </div>
+          </div>
+      </div>
+
+      <!-- Profile View Screen -->
+      <div id="profileView" class="hidden bg-gray-900 relative h-full">
+          <!-- Header - Sticky -->
+          <div class="sticky top-0 z-10 p-4 flex justify-between items-center bg-gray-900">
+              <button onclick="showHomeFeed()" class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <button class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                  </svg>
+              </button>
+          </div>
+          
+          <!-- Photo Gallery -->
+          <div class="h-2/3 bg-gradient-to-br from-pink-400 to-purple-500 relative">
+              <div class="absolute inset-0 flex items-center justify-center">
+                  <div class="text-9xl">🌸</div>
+              </div>
+              <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                  <div class="w-2 h-2 bg-white rounded-full"></div>
+                  <div class="w-2 h-2 bg-white/50 rounded-full"></div>
+                  <div class="w-2 h-2 bg-white/50 rounded-full"></div>
+              </div>
+          </div>
+          
+          <!-- Profile Info -->
+          <div class="p-6 overflow-y-auto bg-gray-800 text-gray-200">
+              <div class="flex items-center justify-between mb-4">
+                  <div>
+                      <h2 class="text-3xl font-bold text-white">Maya, 22</h2>
+                      <p class="text-gray-400">Art Student at NYU</p>
+                  </div>
+                  <div class="text-green-400">
+                      <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                      </svg>
+                  </div>
+              </div>
+              
+              <p class="text-gray-400 mb-4">"Art student who loves late-night coffee runs and deep conversations about everything. Looking for someone who appreciates creativity and isn't afraid to be vulnerable ☕✨"</p>
+              
+              <div class="space-y-4">
+                  <div>
+                      <h4 class="font-semibold mb-2 text-white">Interests</h4>
+                      <div class="flex flex-wrap gap-2">
+                          <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">🎨 Art</span>
+                          <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">☕ Coffee</span>
+                          <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">📚 Philosophy</span>
+                          <span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">🎵 Indie Music</span>
+                      </div>
+                  </div>
+                  
+                  <div>
+                      <h4 class="font-semibold mb-2 text-white">Looking For</h4>
+                      <span class="px-3 py-1 bg-pink-900/40 text-pink-400 rounded-full text-sm">💕 Relationship</span>
+                  </div>
+              </div>
+          </div>
+          
+          <!-- Action Buttons - Fixed to bottom -->
+          <div class="action-buttons flex space-x-6">
+              <button onclick="swipeCard('pass')" class="w-16 h-16 bg-gray-800 rounded-full shadow-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-colors">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+              </button>
+              <button onclick="swipeCard('like')" class="w-16 h-16 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full shadow-lg flex items-center justify-center text-white hover:scale-105 transition-transform">
+                  <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                  </svg>
+              </button>
+          </div>
+      </div>
+
+      <!-- Explore Screen -->
+      <div id="explore" class="hidden bg-gray-900 p-4 h-full overflow-y-auto">
+          <div class="flex items-center justify-between mb-6 sticky top-0 z-10 bg-gray-900">
+              <button onclick="showHomeFeed()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <h3 class="text-xl font-semibold text-gray-200">Explore</h3>
+              <div></div>
+          </div>
+          
+          <!-- Search Bar -->
+          <div class="relative mb-6">
+              <input type="text" placeholder="Search by interests, location..." class="w-full p-4 pl-12 border border-gray-700 bg-gray-800 text-gray-100 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-gray-500">
+              <svg class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+          </div>
+          
+          <!-- Filter Tabs -->
+          <div class="flex space-x-2 mb-6 overflow-x-auto">
+              <button class="px-4 py-2 bg-purple-900/40 text-purple-400 rounded-full text-sm font-medium whitespace-nowrap">Nearby</button>
+              <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm font-medium whitespace-nowrap">New Users</button>
+              <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm font-medium whitespace-nowrap">Similar Interests</button>
+              <button class="px-4 py-2 bg-gray-800 text-gray-400 rounded-full text-sm font-medium whitespace-nowrap">Online Now</button>
+          </div>
+          
+          <!-- User Grid -->
+          <div class="grid grid-cols-2 gap-4 pb-20">
+              <div class="bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl p-4 text-white relative h-48">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="text-4xl">🎸</div>
+                  </div>
+                  <div class="absolute bottom-4 left-4 right-4">
+                      <h4 class="font-semibold">Alex, 23</h4>
+                      <p class="text-sm opacity-90">Musician</p>
+                  </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-green-400 to-blue-500 rounded-2xl p-4 text-white relative h-48">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="text-4xl">📸</div>
+                  </div>
+                  <div class="absolute bottom-4 left-4 right-4">
+                      <h4 class="font-semibold">Sam, 21</h4>
+                      <p class="text-sm opacity-90">Photographer</p>
+                  </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-pink-400 to-red-500 rounded-2xl p-4 text-white relative h-48">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="text-4xl">🏃‍♀️</div>
+                  </div>
+                  <div class="absolute bottom-4 left-4 right-4">
+                      <h4 class="font-semibold">Jordan, 24</h4>
+                      <p class="text-sm opacity-90">Runner</p>
+                  </div>
+              </div>
+              
+              <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-4 text-white relative h-48">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="text-4xl">🍳</div>
+                  </div>
+                  <div class="absolute bottom-4 left-4 right-4">
+                      <h4 class="font-semibold">Casey, 22</h4>
+                      <p class="text-sm opacity-90">Chef</p>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- Settings Screen -->
+      <div id="settings" class="hidden bg-gray-900 p-4 h-full overflow-y-auto">
+          <div class="flex items-center justify-between mb-6 sticky top-0 z-10 bg-gray-900">
+              <button onclick="showHomeFeed()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <h3 class="text-xl font-semibold text-gray-200">Settings & Safety</h3>
+              <div></div>
+          </div>
+          
+          <div class="space-y-6">
+              <!-- Premium Section -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-yellow-400">⭐ Premium Features</h4>
+                  <div class="space-y-3">
+                      <button onclick="showPremiumSubscription()" class="w-full p-4 bg-yellow-900/40 border border-yellow-800 rounded-xl text-left hover:bg-yellow-900/60 transition-colors">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-yellow-400">Upgrade to Premium</h5>
+                                  <p class="text-sm text-gray-400">Unlock unlimited likes, see who liked you, and more!</p>
+                              </div>
+                              <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                              </svg>
+                          </div>
+                      </button>
+                  </div>
+              </div>
+
+              <!-- Safety Section -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-red-400">🛡️ Safety & Privacy</h4>
+                  <div class="space-y-3">
+                      <button onclick="showBlockReport()" class="w-full p-4 bg-gray-800 border border-gray-700 rounded-xl text-left hover:bg-gray-700 transition-colors">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-red-400">Block & Report</h5>
+                                  <p class="text-sm text-gray-400">Manage blocked users and report issues</p>
+                              </div>
+                              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                              </svg>
+                          </div>
+                      </button>
+                      
+                      <div class="p-4 bg-gray-800 rounded-xl">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-gray-200">Privacy Mode</h5>
+                                  <p class="text-sm text-gray-400">Hide your profile from search</p>
+                              </div>
+                              <label class="relative inline-flex items-center cursor-pointer">
+                                  <input type="checkbox" class="sr-only peer">
+                                  <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-500 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                              </label>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              
+              <!-- Account Section -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-gray-200">👤 Account</h4>
+                  <div class="space-y-3">
+                      <button class="w-full p-4 bg-gray-800 rounded-xl text-left hover:bg-gray-700 transition-colors">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-gray-200">Edit Profile</h5>
+                                  <p class="text-sm text-gray-400">Update your photos and bio</p>
+                              </div>
+                              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                              </svg>
+                          </div>
+                      </button>
+                      
+                      <button class="w-full p-4 bg-gray-800 rounded-xl text-left hover:bg-gray-700 transition-colors">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-gray-200">Preferences</h5>
+                                  <p class="text-sm text-gray-400">Age range, distance, interests</p>
+                              </div>
+                              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                              </svg>
+                          </div>
+                      </button>
+                  </div>
+              </div>
+              
+              <!-- Support Section -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-gray-200">💬 Support</h4>
+                  <div class="space-y-3">
+                      <button class="w-full p-4 bg-gray-800 rounded-xl text-left hover:bg-gray-700 transition-colors">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-gray-200">Help Center</h5>
+                                  <p class="text-sm text-gray-400">FAQs and support articles</p>
+                              </div>
+                              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                              </svg>
+                          </div>
+                      </button>
+                      
+                      <button class="w-full p-4 bg-purple-900/40 border border-purple-800 rounded-xl text-left hover:bg-purple-900/60 transition-colors">
+                          <div class="flex items-center justify-between">
+                              <div>
+                                  <h5 class="font-medium text-purple-400">Contact Us</h5>
+                                  <p class="text-sm text-purple-400">We're here to help 24/7</p>
+                              </div>
+                              <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                              </svg>
+                          </div>
+                      </button>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- Premium Subscription Screen -->
+      <div id="premiumSubscription" class="hidden bg-gray-900 p-4 h-full overflow-y-auto">
+          <div class="flex items-center justify-between mb-6 sticky top-0 z-10 bg-gray-900">
+              <button onclick="showSettings()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <h3 class="text-xl font-semibold text-gray-200">Vibe Premium</h3>
+              <div></div>
+          </div>
+          
+          <div class="space-y-6 text-center">
+              <div class="text-6xl mb-4">⭐</div>
+              <h4 class="text-2xl font-bold text-yellow-400 mb-4">Unlock Premium Features</h4>
+              <p class="text-gray-400 mb-6">Get unlimited likes, see who liked you, ad-free experience, and more for just $9.99/month!</p>
+              
+              <ul class="space-y-3 text-left">
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Unlimited Likes and Swipes</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">See Who Liked You</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Ad-free Experience</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Advanced Filters</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Read Receipts in Chat</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Message Customization</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Boost Profile</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Exclusive Profiles</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Verification Badge</span>
+                  </li>
+                  <li class="flex items-center space-x-3">
+                      <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path>
+                      </svg>
+                      <span class="text-gray-200">Priority Support</span>
+                  </li>
+              </ul>
+              
+              <button onclick="subscribeToPremium()" class="w-full gradient-bg text-white py-4 rounded-2xl font-semibold text-lg hover:opacity-90 transition-opacity mt-6">
+                  Subscribe Now - $9.99/month
+              </button>
+          </div>
+      </div>
+
+      <!-- Block & Report Screen -->
+      <div id="blockReport" class="hidden bg-gray-900 p-4 h-full overflow-y-auto">
+          <div class="flex items-center justify-between mb-6 sticky top-0 z-10 bg-gray-900">
+              <button onclick="showSettings()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <h3 class="text-xl font-semibold text-gray-200">Safety Center</h3>
+              <div></div>
+          </div>
+          
+          <div class="space-y-6">
+              <!-- Quick Actions -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-red-400">🚨 Quick Actions</h4>
+                  <div class="space-y-3">
+                      <button class="w-full p-4 bg-gray-800 border border-gray-700 rounded-xl text-left hover:bg-gray-700 transition-colors">
+                          <div class="flex items-center space-x-3">
+                              <div class="w-10 h-10 bg-red-900/40 rounded-full flex items-center justify-center">
+                                  <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"></path>
+                                  </svg>
+                              </div>
+                              <div>
+                                  <h5 class="font-medium text-red-400">Report Someone</h5>
+                                  <p class="text-sm text-gray-400">Report inappropriate behavior</p>
+                              </div>
+                          </div>
+                      </button>
+                      
+                      <button class="w-full p-4 bg-gray-800 border border-gray-700 rounded-xl text-left hover:bg-gray-700 transition-colors">
+                          <div class="flex items-center space-x-3">
+                              <div class="w-10 h-10 bg-orange-900/40 rounded-full flex items-center justify-center">
+                                  <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-12.728 12.728m0 0L5.636 5.636m0 12.728L18.364 18.364"></path>
+                                  </svg>
+                              </div>
+                              <div>
+                                  <h5 class="font-medium text-orange-400">Block User</h5>
+                                  <p class="text-sm text-gray-400">Prevent someone from contacting you</p>
+                              </div>
+                          </div>
+                      </button>
+                  </div>
+              </div>
+              
+              <!-- Blocked Users -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-gray-200">🚫 Blocked Users</h4>
+                  <div class="bg-gray-800 rounded-xl p-6 text-center">
+                      <div class="text-4xl mb-3">✨</div>
+                      <h5 class="font-medium text-gray-400 mb-2">No blocked users</h5>
+                      <p class="text-sm text-gray-500">Users you block will appear here</p>
+                  </div>
+              </div>
+              
+              <!-- Safety Tips -->
+              <div>
+                  <h4 class="text-lg font-semibold mb-4 text-gray-200">💡 Safety Tips</h4>
+                  <div class="space-y-3">
+                      <div class="p-4 bg-gray-800 rounded-xl border border-gray-700">
+                          <h5 class="font-medium text-blue-400 mb-2">Meet in Public</h5>
+                          <p class="text-sm text-gray-400">Always meet new people in public places for the first few dates.</p>
+                      </div>
+                      
+                      <div class="p-4 bg-gray-800 rounded-xl border border-gray-700">
+                          <h5 class="font-medium text-green-400 mb-2">Trust Your Instincts</h5>
+                          <p class="text-sm text-gray-400">If something feels off, don't hesitate to end the conversation or date.</p>
+                      </div>
+                      
+                      <div class="p-4 bg-gray-800 rounded-xl border border-gray-700">
+                          <h5 class="font-medium text-purple-400 mb-2">Keep Personal Info Private</h5>
+                          <p class="text-sm text-gray-400">Don't share your address, workplace, or financial information.</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- Match Notification -->
+      <div id="matchNotification" class="hidden absolute inset-0 bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center z-50">
+          <div class="text-center text-white fade-in">
+              <div class="text-8xl mb-6">💕</div>
+              <h2 class="text-4xl font-bold mb-4">It's a Match!</h2>
+              <p class="text-xl mb-8">You and Maya liked each other</p>
+              <div class="space-y-4">
+                  <button onclick="showChat()" class="w-64 bg-white text-purple-600 py-4 rounded-2xl font-semibold text-lg hover:bg-gray-100 transition-colors">
+                      Send a Message
+                  </button>
+                  <button onclick="hideMatch()" class="w-64 border-2 border-white text-white py-4 rounded-2xl font-semibold text-lg hover:bg-white/10 transition-colors">
+                      Keep Swiping
+                  </button>
+              </div>
+          </div>
+      </div>
+
+      <!-- Chat Screen -->
+      <div id="chatScreen" class="hidden bg-gray-900 flex flex-col h-full">
+          <!-- Chat Header - Sticky -->
+          <div class="bg-gray-800 border-b border-gray-700 p-4 flex items-center space-x-3 sticky top-0 z-10">
+              <button onclick="showHomeFeed()" class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                  </svg>
+              </button>
+              <div class="w-12 h-12 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center">
+                  <span class="text-2xl">🌸</span>
+              </div>
+              <div class="flex-1">
+                  <h3 class="font-semibold text-lg text-gray-200">Maya</h3>
+                  <p class="text-sm text-green-400 flex items-center">
+                      <span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>
+                      Online now
+                  </p>
+              </div>
+              <button class="text-gray-400">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                  </svg>
+              </button>
+          </div>
+
+          <!-- Match Banner -->
+          <div class="bg-gradient-to-r from-pink-900/40 to-purple-900/40 p-4 text-center border-b border-gray-700">
+              <div class="flex items-center justify-center space-x-2 mb-2">
+                  <span class="text-2xl">💕</span>
+                  <span class="font-medium text-purple-400">You matched with Maya!</span>
+                  <span class="text-2xl">💕</span>
+              </div>
+              <p class="text-sm text-purple-500">Start the conversation with something from her profile</p>
+          </div>
+
+          <!-- Messages Container -->
+          <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
+              <!-- Conversation starters -->
+              <div class="text-center">
+                  <p class="text-sm text-gray-500 mb-4">Break the ice with a conversation starter:</p>
+                  <div class="space-y-2">
+                      <button onclick="sendQuickMessage('Hey Maya! I love your art vibe ✨ What kind of pieces do you create?')" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-left text-sm hover:bg-gray-700 transition-colors text-gray-300">
+                          "Hey Maya! I love your art vibe ✨ What kind of pieces do you create?"
+                      </button>
+                      <button onclick="sendQuickMessage('Coffee runs at midnight? Count me in! ☕ What\'s your go-to late night spot?')" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-left text-sm hover:bg-gray-700 transition-colors text-gray-300">
+                          "Coffee runs at midnight? Count me in! ☕ What's your go-to late night spot?"
+                      </button>
+                      <button onclick="sendQuickMessage('Philosophy and deep conversations sound amazing! What\'s been on your mind lately? 🤔')" class="w-full p-3 bg-gray-800 border border-gray-700 rounded-xl text-left text-sm hover:bg-gray-700 transition-colors text-gray-300">
+                          "Philosophy and deep conversations sound amazing! What's been on your mind lately? 🤔"
+                      </button>
+                  </div>
+              </div>
+          </div>
+
+          <!-- Message Input - Fixed to bottom -->
+          <div class="bg-gray-800 border-t border-gray-700 p-4 fixed bottom-0 left-0 right-0">
+              <div class="flex items-center space-x-3">
+                  <button class="text-gray-400 hover:text-purple-400 transition-colors">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                      </svg>
+                  </button>
+                  <div class="flex-1 relative">
+                      <input 
+                          id="messageInput" 
+                          type="text" 
+                          placeholder="Type a message..." 
+                          class="w-full p-3 pr-12 border border-gray-700 bg-gray-900 text-gray-100 rounded-2xl focus:ring-2 focus:ring-purple-500 focus:border-transparent placeholder-gray-500"
+                          onkeypress="handleMessageKeyPress(event)"
+                      >
+                      <button onclick="sendMessage()" class="absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white hover:bg-purple-600 transition-colors">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                          </svg>
+                      </button>
+                  </div>
+              </div>
+              <div class="flex items-center justify-center mt-2">
+                  <p class="text-xs text-gray-500">Be kind and respectful 💜</p>
+              </div>
+          </div>
+      </div>
+  </div>
+  
+  <script>
+      // User state
+      let isPremium = false; // Default to non-premium
+      let likesRemaining = 10; // Example limit for non-premium
+
+      // Initialize app
+      setTimeout(() => {
+          document.getElementById('splash').classList.add('hidden');
+          document.getElementById('onboarding').classList.remove('hidden');
+      }, 2000);
+
+      // Navigation functions
+      function showOnboarding() {
+          hideAllScreens();
+          document.getElementById('onboarding').classList.remove('hidden');
+      }
+
+      function showSignUp() {
+          hideAllScreens();
+          document.getElementById('signup').classList.remove('hidden');
+      }
+
+      function showLogin() {
+          hideAllScreens();
+          // For demo purposes, go straight to home feed
+          showHomeFeed();
+      }
+
+      function showPreferences() {
+          hideAllScreens();
+          document.getElementById('preferences').classList.remove('hidden');
+      }
+
+      function showHomeFeed() {
+          hideAllScreens();
+          document.getElementById('homeFeed').classList.remove('hidden');
+          loadNextCard();
+      }
+
+      function showProfile() {
+          hideAllScreens();
+          document.getElementById('profileView').classList.remove('hidden');
+      }
+
+      function showExplore() {
+          hideAllScreens();
+          document.getElementById('explore').classList.remove('hidden');
+      }
+
+      function showSettings() {
+          hideAllScreens();
+          document.getElementById('settings').classList.remove('hidden');
+      }
+
+      function showPremiumSubscription() {
+          hideAllScreens();
+          document.getElementById('premiumSubscription').classList.remove('hidden');
+      }
+
+      function showBlockReport() {
+          hideAllScreens();
+          document.getElementById('blockReport').classList.remove('hidden');
+      }
+
+      function showChat() {
+          hideAllScreens();
+          document.getElementById('chatScreen').classList.remove('hidden');
+      }
+
+      function hideAllScreens() {
+          const screens = ['splash', 'onboarding', 'signup', 'preferences', 'homeFeed', 'profileView', 'explore', 'settings', 'blockReport', 'premiumSubscription', 'matchNotification', 'chatScreen'];
+          screens.forEach(screen => {
+              document.getElementById(screen).classList.add('hidden');
+          });
+      }
+
+      // Interactive functions
+      function toggleSelection(button) {
+          button.classList.toggle('border-purple-500');
+          button.classList.toggle('bg-purple-900/30');
+      }
+
+      function toggleInterest(button) {
+          button.classList.toggle('bg-purple-900/40');
+          button.classList.toggle('text-purple-400');
+          button.classList.toggle('bg-gray-800');
+          button.classList.toggle('text-gray-400');
+      }
+
+      // Signup validation
+      function validateSignUp() {
+          const age = document.getElementById('age').value;
+          const phone = document.getElementById('phone').value;
+          
+          let valid = true;
+          
+          // Age validation
+          if (age > 25 || age < 18) {
+              document.getElementById('ageError').classList.remove('hidden');
+              valid = false;
+          } else {
+              document.getElementById('ageError').classList.add('hidden');
+          }
+          
+          // Phone validation
+          if (phone.length !== 10 || !/^\d{10}$/.test(phone)) {
+              document.getElementById('phoneError').classList.remove('hidden');
+              valid = false;
+          } else {
+              document.getElementById('phoneError').classList.add('hidden');
+          }
+          
+          if (valid) {
+              showPreferences();
+          }
+      }
+
+      // Premium subscription simulation
+      function subscribeToPremium() {
+          isPremium = true;
+          alert('Congratulations! You are now a Premium user. Enjoy unlimited features!');
+          showSettings();
+      }
+
+      // Card data (including some premium-exclusive profiles)
+      const cards = [
+          {
+              name: "Maya, 22",
+              emoji: "🌸",
+              gradient: "from-pink-400 to-purple-500",
+              bio: "Art student who loves late-night coffee runs and deep conversations about everything ☕✨",
+              tags: ["🎨 Art", "☕ Coffee", "📚 Philosophy"],
+              premiumOnly: false
+          },
+          {
+              name: "Alex, 23",
+              emoji: "🎸",
+              gradient: "from-blue-400 to-purple-500",
+              bio: "Indie musician looking for someone to share late-night jam sessions and vinyl discoveries 🎵",
+              tags: ["🎵 Music", "🎸 Guitar", "📀 Vinyl"],
+              premiumOnly: false
+          },
+          {
+              name: "Sam, 21",
+              emoji: "📸",
+              gradient: "from-green-400 to-blue-500",
+              bio: "Photography student capturing life's beautiful moments. Let's explore the city together! 📷✨",
+              tags: ["📸 Photography", "🌆 Urban", "☕ Coffee"],
+              premiumOnly: true // Premium only
+          }
+      ];
+
+      let currentCardIndex = 0;
+
+      function loadNextCard() {
+          const cardElement = document.querySelector('#cardStack .swipe-card');
+          if (!cardElement) return;
+          
+          // Skip premium-only cards if not premium
+          while (currentCardIndex < cards.length && cards[currentCardIndex].premiumOnly && !isPremium) {
+              currentCardIndex++;
+          }
+          
+          if (currentCardIndex >= cards.length) {
+              currentCardIndex = 0; // Loop back
+              return loadNextCard();
+          }
+          
+          const card = cards[currentCardIndex];
+          
+          cardElement.classList.remove('swipe-animation-right', 'swipe-animation-left');
+          cardElement.style.transform = '';
+          cardElement.style.opacity = '1';
+          
+          cardElement.innerHTML = `
+              <div class="h-2/3 bg-gradient-to-br ${card.gradient} relative">
+                  <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="text-8xl">${card.emoji}</div>
+                  </div>
+                  <div class="absolute top-4 left-4 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1">
+                      <span class="text-white text-sm font-medium">2 miles away</span>
+                  </div>
+                  ${card.premiumOnly ? '<div class="absolute top-4 right-4 bg-yellow-500/80 rounded-full px-3 py-1 text-xs font-bold text-black">Premium</div>' : ''}
+              </div>
+              <div class="p-6">
+                  <div class="flex items-center justify-between mb-3">
+                      <h3 class="text-2xl font-bold text-white">${card.name}</h3>
+                      <div class="text-green-400">
+                          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                          </svg>
+                      </div>
+                  </div>
+                  <p class="text-gray-400 mb-3">"${card.bio}"</p>
+                  <div class="flex flex-wrap gap-2">
+                      ${card.tags.map(tag => `<span class="px-3 py-1 bg-purple-900/40 text-purple-400 rounded-full text-sm">${tag}</span>`).join('')}
+                  </div>
+              </div>
+          `;
+      }
+
+      function swipeCard(action) {
+          if (action === 'like' && !isPremium && likesRemaining <= 0) {
+              alert('Upgrade to Premium for unlimited likes!');
+              return;
+          }
+          
+          const cardElement = document.querySelector('#cardStack .swipe-card');
+          
+          if (action === 'like') {
+              if (!isPremium) likesRemaining--;
+              cardElement.classList.add('swipe-animation-right');
+              // Show match notification after a brief delay
+              setTimeout(() => {
+                  document.getElementById('matchNotification').classList.remove('hidden');
+              }, 200);
+          } else {
+              cardElement.classList.add('swipe-animation-left');
+          }
+          
+          // Load the next card after the animation completes
+          setTimeout(() => {
+              currentCardIndex++;
+              loadNextCard();
+          }, 300);
+      }
+
+      function hideMatch() {
+          document.getElementById('matchNotification').classList.add('hidden');
+      }
+
+      // Initialize first card
+      setTimeout(() => {
+          loadNextCard();
+      }, 100);
+
+      // Chat functionality
+      let messages = [];
+
+      function sendMessage() {
+          const input = document.getElementById('messageInput');
+          const message = input.value.trim();
+          
+          if (message) {
+              addMessage(message, 'sent');
+              input.value = '';
+              
+              // Simulate Maya's response after a delay
+              setTimeout(() => {
+                  simulateResponse(message);
+              }, 1000 + Math.random() * 2000);
+          }
+      }
+
+      function sendQuickMessage(message) {
+          addMessage(message, 'sent');
+          
+          // Remove conversation starters after first message
+          const startersDiv = document.querySelector('#messagesContainer > div');
+          if (startersDiv) {
+              startersDiv.style.display = 'none';
+          }
+          
+          // Simulate Maya's response
+          setTimeout(() => {
+              simulateResponse(message);
+          }, 1000 + Math.random() * 2000);
+      }
+
+      function addMessage(text, type) {
+          const messagesContainer = document.getElementById('messagesContainer');
+          const messageDiv = document.createElement('div');
+          
+          const timestamp = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+          
+          if (type === 'sent') {
+              messageDiv.className = 'flex justify-end';
+              messageDiv.innerHTML = `
+                  <div class="max-w-xs bg-purple-500 text-white p-3 rounded-2xl rounded-br-md">
+                      <p class="text-sm">${text}</p>
+                      <p class="text-xs opacity-75 mt-1 text-right">${timestamp} ${isPremium ? '<span class="text-blue-200">✔✔</span>' : ''}</p>
+                  </div>
+              `;
+          } else {
+              messageDiv.className = 'flex justify-start';
+              messageDiv.innerHTML = `
+                  <div class="flex items-start space-x-2">
+                      <div class="w-8 h-8 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span class="text-sm">🌸</span>
+                      </div>
+                      <div class="max-w-xs bg-gray-800 p-3 rounded-2xl rounded-bl-md">
+                          <p class="text-sm text-gray-200">${text}</p>
+                          <p class="text-xs text-gray-400 mt-1 text-right">${timestamp} ${isPremium ? '<span class="text-blue-200">✔✔</span>' : ''}</p>
+                      </div>
+                  </div>
+              `;
+          }
+          
+          messagesContainer.appendChild(messageDiv);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+          messages.push({text, type, timestamp: new Date()});
+      }
+
+      function simulateResponse(userMessage) {
+          const responses = {
+              'art': [
+                  "I mostly do abstract paintings and digital art! 🎨 I love experimenting with colors and emotions. What about you - are you into any creative stuff?",
+                  "Thanks! I'm really into mixed media right now - combining traditional painting with digital elements. It's so freeing! ✨"
+              ],
+              'coffee': [
+                  "OMG yes! There's this 24/7 place called Midnight Roast near campus - their lavender latte is incredible ☕ Have you been there?",
+                  "I'm literally a coffee addict 😅 Late night study sessions require serious caffeine. What's your go-to order?"
+              ],
+              'philosophy': [
+                  "Lately I've been thinking a lot about authenticity and how we present ourselves online vs IRL 🤔 It's wild how different we can be, you know?",
+                  "I love deep conversations! Recently read this book about existentialism and it's got me questioning everything in the best way 📚"
+              ],
+              'default': [
+                  "That's so cool! Tell me more 😊",
+                  "I love that! You seem really interesting ✨",
+                  "Haha that's awesome! I'd love to hear more about that",
+                  "You're making me smile over here 😄 What else should I know about you?"
+              ]
+          };
+          
+          let responseArray = responses.default;
+          const lowerMessage = userMessage.toLowerCase();
+          
+          if (lowerMessage.includes('art') || lowerMessage.includes('create') || lowerMessage.includes('pieces')) {
+              responseArray = responses.art;
+          } else if (lowerMessage.includes('coffee') || lowerMessage.includes('midnight') || lowerMessage.includes('late night')) {
+              responseArray = responses.coffee;
+          } else if (lowerMessage.includes('philosophy') || lowerMessage.includes('mind') || lowerMessage.includes('conversation')) {
+              responseArray = responses.philosophy;
+          }
+          
+          const response = responseArray[Math.floor(Math.random() * responseArray.length)];
+          
+          // Show typing indicator
+          showTypingIndicator();
+          
+          setTimeout(() => {
+              hideTypingIndicator();
+              addMessage(response, 'received');
+          }, 1500);
+      }
+
+      function showTypingIndicator() {
+          const messagesContainer = document.getElementById('messagesContainer');
+          const typingDiv = document.createElement('div');
+          typingDiv.id = 'typingIndicator';
+          typingDiv.className = 'flex justify-start';
+          typingDiv.innerHTML = `
+              <div class="flex items-start space-x-2">
+                  <div class="w-8 h-8 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span class="text-sm">🌸</span>
+                  </div>
+                  <div class="bg-gray-800 p-3 rounded-2xl rounded-bl-md">
+                      <div class="flex space-x-1">
+                          <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0s"></div>
+                          <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.1s"></div>
+                          <div class="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                      </div>
+                  </div>
+              </div>
+          `;
+          messagesContainer.appendChild(typingDiv);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      function hideTypingIndicator() {
+          const typingIndicator = document.getElementById('typingIndicator');
+          if (typingIndicator) {
+              typingIndicator.remove();
+          }
+      }
+
+      function handleMessageKeyPress(event) {
+          if (event.key === 'Enter') {
+              sendMessage();
+          }
+      }
+  </script>
+  </body>
+</html>
